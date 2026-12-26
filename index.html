@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="German Cards" />
-  <title>German Audio Flashcards</title>
+  <title>German Audio Flashcards &amp; Reader</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
@@ -36,9 +36,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
     .app {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+      padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 32px);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -64,6 +64,34 @@
       font-size: 12px;
       color: var(--muted);
     }
+    .mode-tabs {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      width: 100%;
+    }
+    .mode-tab {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mode-tab.active {
+      background: var(--accent-strong);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.45);
+    }
+    .section { display: none; flex-direction: column; gap: 14px; }
+    .section.active { display: flex; }
     .top-actions {
       display: flex;
       flex-wrap: wrap;
@@ -75,7 +103,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 13px;
+      padding: 9px 13px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -102,10 +130,21 @@
       border-color: rgba(239, 68, 68, 0.5);
       color: #fca5a5;
     }
+    .btn.gold {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
     .btn.active-pill {
       background: rgba(56, 189, 248, 0.18);
       border-color: var(--accent);
       color: #bae6fd;
+    }
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      min-height: 34px;
+      border-radius: 10px;
     }
     .controls-bar {
       background: var(--panel);
@@ -171,7 +210,7 @@
     }
     .flashcard {
       position: relative;
-      min-height: 310px;
+      min-height: 300px;
       background: var(--card);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 22px;
@@ -283,6 +322,99 @@
     @media (max-width: 520px) {
       .nav-row { grid-template-columns: 1fr 1fr; }
     }
+
+    /* ---------------- Document Reader Section ---------------- */
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .doc-line {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .doc-line.speaking {
+      border-color: var(--accent);
+      background: #172554;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .doc-line-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .doc-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 8px;
+      flex-shrink: 0;
+    }
+    .doc-de {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffffff;
+      flex: 1;
+      white-space: pre-wrap;
+    }
+    .doc-en {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: pre-wrap;
+    }
+    .doc-en.hidden-en {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+    }
+    .doc-line-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .doc-raw-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .doc-raw-box { grid-template-columns: 1fr; }
+    }
+    .doc-raw-col h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .doc-raw-col pre {
+      margin: 0;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+    }
+
     .voice-tip {
       font-size: 12px;
       color: var(--muted);
@@ -305,8 +437,8 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
+      max-width: 620px;
+      max-height: 92vh;
       overflow-y: auto;
       background: var(--panel);
       border: 1px solid var(--border);
@@ -314,10 +446,18 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .modal h2 { margin: 0; font-size: 18px; }
     .modal p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .modal label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
     .modal input[type="text"], .modal textarea {
       width: 100%;
       background: #0f172a;
@@ -325,14 +465,14 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
-      font-size: 15px;
+      font-size: 14px;
     }
-    .modal textarea { min-height: 130px; resize: vertical; }
+    .modal textarea { min-height: 125px; resize: vertical; }
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .toast {
       position: fixed;
@@ -359,71 +499,103 @@
   <div class="app">
     <header>
       <div class="title-wrap">
-        <h1>🇩🇪 German Audio Cards</h1>
-        <p>1-tap native German speech · Works offline · NotebookLM CSV ready</p>
+        <h1>🇩🇪 German Study Studio</h1>
+        <p>Native German audio · Flashcards + Raw German Translation Reader</p>
       </div>
-      <div class="top-actions">
-        <button class="btn primary" type="button" onclick="openImportModal()">📥 Import CSV</button>
-        <button class="btn" type="button" onclick="openAddModal()">＋ Add Card</button>
-      </div>
-    </header>
-
-    <section class="controls-bar">
-      <div class="field">
-        <label for="deck-select">Deck</label>
-        <select id="deck-select" onchange="selectDeck(this.value)"></select>
-      </div>
-      <div class="field">
+      <div class="field" style="flex:0 1 240px; min-width:190px;">
         <label for="voice-select">Native German Voice</label>
         <select id="voice-select" onchange="saveVoicePref(this.value)"></select>
       </div>
-      <div class="toggle-row">
-        <button id="btn-dir" class="btn" type="button" onclick="toggleDirection()">🇩🇪 → 🇺🇸 German First</button>
-        <button id="btn-auto" class="btn active-pill" type="button" onclick="toggleAutoSpeak()">🔊 Auto-Speak: ON</button>
-        <button id="btn-missed" class="btn" type="button" onclick="toggleMissedOnly()">🎯 Missed Only</button>
-        <button class="btn" type="button" onclick="shuffleDeck()">🔀 Shuffle</button>
-        <button class="btn" type="button" onclick="resetProgress()">↺ Reset</button>
-        <button id="btn-del-deck" class="btn bad" type="button" style="display:none;" onclick="deleteCurrentDeck()">🗑 Delete Deck</button>
-      </div>
-    </section>
+    </header>
 
-    <div class="progress-wrap">
-      <span id="counter-label">Card 1 / 1</span>
-      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
-      <span id="stats-label">0 mastered</span>
+    <div class="mode-tabs" role="tablist">
+      <button id="tab-cards" class="mode-tab active" type="button" onclick="switchMode('cards')">🃏 Flashcards</button>
+      <button id="tab-doc" class="mode-tab" type="button" onclick="switchMode('doc')">📖 Raw Translation Doc</button>
     </div>
 
-    <div id="flashcard" class="flashcard" onclick="flipCard()">
-      <div class="card-meta">
-        <span id="side-label">GERMAN (FRONT)</span>
-        <span id="status-badge" class="badge">New</span>
-      </div>
-
-      <div class="card-body">
-        <div id="card-main" class="card-main">Loading…</div>
-        <div id="card-sub" class="card-sub"></div>
-        <div id="card-example" class="card-example" style="display:none;"></div>
-      </div>
-
-      <div>
-        <div class="audio-row" onclick="event.stopPropagation()">
-          <button class="speak-btn" type="button" onclick="speakCurrent(1.0)">🔊 Listen</button>
-          <button class="speak-btn slow" type="button" onclick="speakCurrent(0.72)">🐢 Slow</button>
-          <button id="btn-speak-ex" class="speak-btn" type="button" style="display:none;" onclick="speakExample()">💬 Example</button>
+    <!-- ==================== SECTION 1: FLASHCARDS ==================== -->
+    <main id="sec-cards" class="section active">
+      <section class="controls-bar">
+        <div class="field">
+          <label for="deck-select">Deck</label>
+          <select id="deck-select" onchange="selectDeck(this.value)"></select>
         </div>
-        <div class="hint-foot">Tap card to flip · Swipe left/right to move</div>
-      </div>
-    </div>
+        <div class="top-actions">
+          <button class="btn primary" type="button" onclick="openImportModal()">📥 Import CSV</button>
+          <button class="btn" type="button" onclick="openAddModal()">＋ Add Card</button>
+        </div>
+        <div class="toggle-row">
+          <button id="btn-dir" class="btn" type="button" onclick="toggleDirection()">🇩🇪 → 🇺🇸 German First</button>
+          <button id="btn-auto" class="btn active-pill" type="button" onclick="toggleAutoSpeak()">🔊 Auto-Speak: ON</button>
+          <button id="btn-missed" class="btn" type="button" onclick="toggleMissedOnly()">🎯 Missed Only</button>
+          <button class="btn" type="button" onclick="shuffleDeck()">🔀 Shuffle</button>
+          <button class="btn" type="button" onclick="resetProgress()">↺ Reset</button>
+          <button id="btn-del-deck" class="btn bad" type="button" style="display:none;" onclick="deleteCurrentDeck()">🗑 Delete Deck</button>
+        </div>
+      </section>
 
-    <div class="nav-row">
-      <button class="btn" type="button" onclick="prevCard()">← Prev</button>
-      <button class="btn bad" type="button" onclick="markCard('missed')">✗ Missed It</button>
-      <button class="btn good" type="button" onclick="markCard('known')">✓ Got It</button>
-      <button class="btn" type="button" onclick="nextCard()">Next →</button>
-    </div>
+      <div class="progress-wrap">
+        <span id="counter-label">Card 1 / 1</span>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+        <span id="stats-label">0 mastered</span>
+      </div>
+
+      <div id="flashcard" class="flashcard" onclick="flipCard()">
+        <div class="card-meta">
+          <span id="side-label">GERMAN (FRONT)</span>
+          <span id="status-badge" class="badge">New</span>
+        </div>
+
+        <div class="card-body">
+          <div id="card-main" class="card-main">Loading…</div>
+          <div id="card-sub" class="card-sub"></div>
+          <div id="card-example" class="card-example" style="display:none;"></div>
+        </div>
+
+        <div>
+          <div class="audio-row" onclick="event.stopPropagation()">
+            <button class="speak-btn" type="button" onclick="speakCurrent(1.0)">🔊 Listen</button>
+            <button class="speak-btn slow" type="button" onclick="speakCurrent(0.72)">🐢 Slow</button>
+            <button id="btn-speak-ex" class="speak-btn" type="button" style="display:none;" onclick="speakExample()">💬 Example</button>
+          </div>
+          <div class="hint-foot">Tap card to flip · Swipe left/right to move</div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn" type="button" onclick="prevCard()">← Prev</button>
+        <button class="btn bad" type="button" onclick="markCard('missed')">✗ Missed It</button>
+        <button class="btn good" type="button" onclick="markCard('known')">✓ Got It</button>
+        <button class="btn" type="button" onclick="nextCard()">Next →</button>
+      </div>
+    </main>
+
+    <!-- ==================== SECTION 2: RAW GERMAN TRANSLATION DOC ==================== -->
+    <main id="sec-doc" class="section">
+      <section class="controls-bar">
+        <div class="field">
+          <label for="doc-select">Saved Document</label>
+          <select id="doc-select" onchange="selectDoc(this.value)"></select>
+        </div>
+        <div class="top-actions">
+          <button class="btn primary" type="button" onclick="openDocModal(false)">＋ New / Paste Doc</button>
+          <button class="btn" type="button" onclick="openDocModal(true)">✏️ Edit</button>
+        </div>
+        <div class="toggle-row">
+          <button class="btn primary" type="button" onclick="playAllDoc(1.0)">▶ Read All</button>
+          <button class="btn gold" type="button" onclick="playAllDoc(0.72)">🐢 Read All Slow</button>
+          <button class="btn bad" type="button" onclick="stopDocSpeech()">⏹ Stop</button>
+          <button id="btn-doc-view" class="btn" type="button" onclick="toggleDocView()">📄 View: Line-by-Line</button>
+          <button id="btn-doc-blur" class="btn" type="button" onclick="toggleBlurEnglish()">👁 English: Visible</button>
+          <button id="btn-del-doc" class="btn bad" type="button" style="display:none;" onclick="deleteCurrentDoc()">🗑 Delete</button>
+        </div>
+      </section>
+
+      <div id="doc-container" class="doc-list"></div>
+    </main>
 
     <div class="voice-tip">
-      <strong>Best native German voice on iPhone Duo:</strong> Open <em>Settings → Accessibility → Read &amp; Speak → Voices → German</em> and download <strong>Anna (Enhanced)</strong> or <strong>Petra / Viktor</strong>, then pick it above. Also tap <strong>Share → Add to Home Screen</strong> in Safari to save this as an app!
+      <strong>Best native German voice on iPhone Duo:</strong> Open <em>Settings → Accessibility → Read &amp; Speak → Voices → German</em> and download <strong>Anna (Enhanced)</strong> or <strong>Petra / Viktor</strong>, then pick it above. Everything you paste or import stays privately saved on your device.
     </div>
   </div>
 
@@ -431,7 +603,7 @@
   <div id="import-modal" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
     <div class="modal">
       <h2>📥 Import NotebookLM Flashcards (CSV)</h2>
-      <p>In NotebookLM, tap <strong>Download CSV</strong> on your flashcard deck, then pick the CSV from Files below (or paste <code>German, English</code> lines). Every card gets instant native German audio!</p>
+      <p>In NotebookLM, tap <strong>Download CSV</strong> on your flashcard deck, then pick the CSV below (or paste <code>German, English</code> lines).</p>
       <input id="import-deck-name" type="text" placeholder="Deck name (e.g. NotebookLM German Unit 1)" />
       <input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onchange="handleFilePick(event)" />
       <textarea id="import-text" placeholder="Or paste CSV / tab-separated lines here:&#10;der Bahnhof, the train station&#10;Wo ist die U-Bahn?, Where is the subway?"></textarea>
@@ -453,6 +625,34 @@
       <div class="modal-actions">
         <button class="btn" type="button" onclick="closeModals()">Cancel</button>
         <button class="btn primary" type="button" onclick="saveNewCard()">Add to Current Deck</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New / Edit Raw Translation Document Modal -->
+  <div id="doc-modal" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h2 id="doc-modal-title">📖 Add Raw German Translation Document</h2>
+      <p>Paste your raw German text and matching English translation (one line/paragraph per entry — or upload <code>.txt</code> / <code>.srt</code> files from Files/Google Drive). Stored privately on your device.</p>
+
+      <label for="doc-title-in">Document Title</label>
+      <input id="doc-title-in" type="text" placeholder="e.g. German Transcript &amp; Translation" />
+
+      <label for="doc-de-file">Load Raw German File (.txt / .srt) — optional</label>
+      <input id="doc-de-file" type="file" accept=".txt,.srt,.md,text/plain" onchange="loadDocFile(event, 'doc-de-in')" />
+
+      <label for="doc-de-in">Raw German Text</label>
+      <textarea id="doc-de-in" placeholder="Paste raw German text here (each line or paragraph pairs with the English below)..."></textarea>
+
+      <label for="doc-en-file">Load English Translation File (.txt / .srt) — optional</label>
+      <input id="doc-en-file" type="file" accept=".txt,.srt,.md,text/plain" onchange="loadDocFile(event, 'doc-en-in')" />
+
+      <label for="doc-en-in">English Translation (optional — match line-by-line or paragraph-by-paragraph)</label>
+      <textarea id="doc-en-in" placeholder="Paste matching English translation here..."></textarea>
+
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeModals()">Cancel</button>
+        <button class="btn primary" type="button" onclick="saveDoc()">Save Document</button>
       </div>
     </div>
   </div>
@@ -499,9 +699,30 @@
       { de: "Auf Wiedersehen / Tschüss", en: "Goodbye (formal / informal)", ex: "Vielen Dank und auf Wiedersehen!", exEn: "Thank you very much and goodbye!" }
     ];
 
+    const SAMPLE_DOC = {
+      id: 'sample_doc',
+      title: 'Sample: A Day in Munich (Tap "+ New / Paste Doc" to load yours)',
+      rawDe: [
+        "Guten Morgen! Heute fahren wir früh mit dem Zug nach München.",
+        "Am Bahnhof kaufe ich zuerst einen Kaffee und eine Brezel.",
+        "Das Wetter ist klar und kühl, perfekt für einen langen Spaziergang.",
+        "Später treffen wir Freunde in einem kleinen Restaurant in der Altstadt.",
+        "Tippe oben auf '+ New / Paste Doc', um dein eigenes deutsches Dokument einzufügen!"
+      ].join("\n"),
+      rawEn: [
+        "Good morning! Today we are taking an early train to Munich.",
+        "At the train station, I first buy a coffee and a pretzel.",
+        "The weather is clear and cool, perfect for a long walk.",
+        "Later we meet friends at a small restaurant in the old town.",
+        "Tap '+ New / Paste Doc' above to paste or load your own German document!"
+      ].join("\n")
+    };
+
     const STORE_KEY = 'german_audio_flashcards_v1';
     let store = loadStore();
+    let activeMode = store.activeMode || 'cards';
     let activeDeckId = store.activeDeckId && store.decks[store.activeDeckId] ? store.activeDeckId : 'starter';
+    let activeDocId = store.activeDocId && store.docs[store.activeDocId] ? store.activeDocId : 'sample_doc';
     let filteredIndices = [];
     let pointer = 0;
     let flipped = false;
@@ -510,29 +731,46 @@
     let missedOnly = false;
     let germanVoices = [];
 
+    // Document reader state
+    let docRawMode = false; // false = Line-by-Line, true = Raw Side-by-Side
+    let blurEnglish = false;
+    let editingDocId = null;
+    let docPlayQueue = [];
+    let docPlaying = false;
+
     function loadStore() {
+      let data = null;
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.decks && Object.keys(parsed.decks).length) return parsed;
-        }
+        if (raw) data = JSON.parse(raw);
       } catch (_) {}
-      return {
-        activeDeckId: 'starter',
-        voiceURI: '',
-        decks: {
-          starter: {
-            id: 'starter',
-            name: 'Everyday & Travel German (32)',
-            cards: STARTER_CARDS.map((c, i) => ({ id: 's_' + i, ...c, status: 'new' }))
-          }
-        }
-      };
+      if (!data || !data.decks || !Object.keys(data.decks).length) {
+        data = {
+          activeMode: 'cards',
+          activeDeckId: 'starter',
+          activeDocId: 'sample_doc',
+          voiceURI: '',
+          decks: {
+            starter: {
+              id: 'starter',
+              name: 'Everyday & Travel German (32)',
+              cards: STARTER_CARDS.map((c, i) => ({ id: 's_' + i, ...c, status: 'new' }))
+            }
+          },
+          docs: { sample_doc: SAMPLE_DOC }
+        };
+      }
+      if (!data.docs || !Object.keys(data.docs).length) {
+        data.docs = { sample_doc: SAMPLE_DOC };
+        data.activeDocId = 'sample_doc';
+      }
+      return data;
     }
 
     function saveStore() {
+      store.activeMode = activeMode;
       store.activeDeckId = activeDeckId;
+      store.activeDocId = activeDocId;
       try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
     }
 
@@ -541,10 +779,21 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      el._t = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
-    // ---------------- Native German Speech Engine (iOS Safari Friendly) ----------------
+    function switchMode(mode) {
+      stopDocSpeech();
+      activeMode = mode;
+      saveStore();
+      document.getElementById('tab-cards').classList.toggle('active', mode === 'cards');
+      document.getElementById('tab-doc').classList.toggle('active', mode === 'doc');
+      document.getElementById('sec-cards').classList.toggle('active', mode === 'cards');
+      document.getElementById('sec-doc').classList.toggle('active', mode === 'doc');
+      if (mode === 'doc') renderDocSection();
+    }
+
+    // ---------------- Native German Speech Engine ----------------
     function voiceScore(v) {
       let s = 0;
       if (/^de[-_]DE$/i.test(v.lang)) s += 50;
@@ -589,7 +838,7 @@
       speakGerman('Hallo! So klinge ich auf Deutsch.', 1.0);
     }
 
-    function speakGerman(text, rate = 1.0) {
+    function speakGerman(text, rate = 1.0, onEnd = null) {
       if (!text || !window.speechSynthesis) {
         showToast('Speech not supported in this browser');
         return;
@@ -603,9 +852,14 @@
       u.rate = rate;
       const chosen = germanVoices.find(v => v.voiceURI === store.voiceURI) || germanVoices[0];
       if (chosen) u.voice = chosen;
+      if (onEnd) {
+        u.onend = onEnd;
+        u.onerror = onEnd;
+      }
       window.speechSynthesis.speak(u);
     }
 
+    // ---------------- Flashcards Logic ----------------
     function currentCard() {
       const deck = store.decks[activeDeckId];
       if (!deck || !filteredIndices.length) return null;
@@ -622,7 +876,6 @@
       if (c && c.ex) speakGerman(c.ex, 0.92);
     }
 
-    // ---------------- Deck & Study Logic ----------------
     function renderDeckSelect() {
       const sel = document.getElementById('deck-select');
       sel.innerHTML = '';
@@ -798,7 +1051,243 @@
       showToast('Progress reset');
     }
 
-    // ---------------- Touch Swipe Support (iPhone Duo) ----------------
+    // ---------------- Raw German Translation Document Logic ----------------
+    function stripSrtMetadata(raw) {
+      // If it looks like an .srt subtitle file, strip sequence numbers & timestamps cleanly
+      if (/\d{2}:\d{2}:\d{2}[,\.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}/.test(raw)) {
+        const blocks = raw.replace(/\r\n/g, '\n').trim().split(/\n{2,}/);
+        const lines = [];
+        blocks.forEach(b => {
+          const parts = b.split('\n').map(s => s.trim()).filter(Boolean);
+          const textLines = parts.filter(p => !/^\d+$/.test(p) && !/-->/.test(p));
+          if (textLines.length) lines.push(textLines.join(' '));
+        });
+        return lines.join('\n');
+      }
+      return raw;
+    }
+
+    function splitDocLines(text) {
+      if (!text || !text.trim()) return [];
+      const clean = stripSrtMetadata(text).replace(/\r\n/g, '\n').trim();
+      const byBlank = clean.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+      const byLine = clean.split('\n').map(s => s.trim()).filter(Boolean);
+      return byLine.length >= byBlank.length ? byLine : byBlank;
+    }
+
+    function getDocPairs(doc) {
+      const deLines = splitDocLines(doc.rawDe);
+      const enLines = splitDocLines(doc.rawEn);
+      const count = Math.max(deLines.length, enLines.length);
+      const pairs = [];
+      for (let i = 0; i < count; i++) {
+        pairs.push({ de: deLines[i] || '', en: enLines[i] || '' });
+      }
+      return pairs;
+    }
+
+    function renderDocSelect() {
+      const sel = document.getElementById('doc-select');
+      sel.innerHTML = '';
+      Object.values(store.docs).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.title;
+        sel.appendChild(opt);
+      });
+      sel.value = activeDocId;
+      document.getElementById('btn-del-doc').style.display = activeDocId === 'sample_doc' ? 'none' : 'inline-flex';
+    }
+
+    function selectDoc(id) {
+      stopDocSpeech();
+      activeDocId = id;
+      saveStore();
+      renderDocSection();
+    }
+
+    function toggleDocView() {
+      docRawMode = !docRawMode;
+      document.getElementById('btn-doc-view').textContent = docRawMode ? '📄 View: Full Raw Doc' : '📄 View: Line-by-Line';
+      renderDocSection();
+    }
+
+    function toggleBlurEnglish() {
+      blurEnglish = !blurEnglish;
+      const btn = document.getElementById('btn-doc-blur');
+      btn.textContent = blurEnglish ? '🙈 English: Hidden (Tap to Peek)' : '👁 English: Visible';
+      btn.classList.toggle('active-pill', blurEnglish);
+      renderDocSection();
+    }
+
+    function renderDocSection() {
+      renderDocSelect();
+      const doc = store.docs[activeDocId];
+      const container = document.getElementById('doc-container');
+      if (!doc) { container.innerHTML = ''; return; }
+
+      if (docRawMode) {
+        container.innerHTML = `
+          <div class="doc-raw-box">
+            <div class="doc-raw-col">
+              <h3>🇩🇪 Raw German Document</h3>
+              <pre>${escapeHtml(doc.rawDe || '(No German text yet)')}</pre>
+            </div>
+            <div class="doc-raw-col">
+              <h3>🇺🇸 English Translation</h3>
+              <pre class="${blurEnglish ? 'doc-en hidden-en' : ''}" onclick="this.classList.toggle('hidden-en')">${escapeHtml(doc.rawEn || '(No English translation added)')}</pre>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const pairs = getDocPairs(doc);
+      if (!pairs.length) {
+        container.innerHTML = '<div class="doc-line"><div class="doc-de">Empty document — tap ✏️ Edit to paste text.</div></div>';
+        return;
+      }
+
+      container.innerHTML = pairs.map((p, idx) => `
+        <div id="doc-line-${idx}" class="doc-line">
+          <div class="doc-line-head">
+            <span class="doc-num">#${idx + 1}</span>
+            <div class="doc-de">${escapeHtml(p.de || '—')}</div>
+          </div>
+          ${p.en ? `<div class="doc-en ${blurEnglish ? 'hidden-en' : ''}" onclick="this.classList.toggle('hidden-en')">${escapeHtml(p.en)}</div>` : ''}
+          <div class="doc-line-actions">
+            ${p.de ? `<button class="btn sm primary" type="button" onclick="speakDocLine(${idx}, 1.0)">🔊 Listen</button>` : ''}
+            ${p.de ? `<button class="btn sm gold" type="button" onclick="speakDocLine(${idx}, 0.72)">🐢 Slow</button>` : ''}
+            ${p.de ? `<button class="btn sm" type="button" onclick="sendLineToCards(${idx})">＋ Send to Flashcards</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function highlightDocLine(idx) {
+      document.querySelectorAll('.doc-line.speaking').forEach(el => el.classList.remove('speaking'));
+      if (idx !== null) {
+        const el = document.getElementById('doc-line-' + idx);
+        if (el) {
+          el.classList.add('speaking');
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function speakDocLine(idx, rate) {
+      stopDocSpeech();
+      const doc = store.docs[activeDocId];
+      const pairs = getDocPairs(doc);
+      if (!pairs[idx] || !pairs[idx].de) return;
+      highlightDocLine(idx);
+      speakGerman(pairs[idx].de, rate, () => highlightDocLine(null));
+    }
+
+    function playAllDoc(rate) {
+      stopDocSpeech();
+      const doc = store.docs[activeDocId];
+      const pairs = getDocPairs(doc);
+      const queue = pairs.map((p, i) => ({ idx: i, text: p.de })).filter(x => x.text);
+      if (!queue.length) { showToast('No German text to read'); return; }
+      docPlayQueue = queue;
+      docPlaying = true;
+      const step = () => {
+        if (!docPlaying || !docPlayQueue.length) {
+          docPlaying = false;
+          highlightDocLine(null);
+          return;
+        }
+        const item = docPlayQueue.shift();
+        highlightDocLine(item.idx);
+        speakGerman(item.text, rate, () => {
+          if (docPlaying) setTimeout(step, 260);
+        });
+      };
+      step();
+    }
+
+    function stopDocSpeech() {
+      docPlaying = false;
+      docPlayQueue = [];
+      if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+        window.speechSynthesis.cancel();
+      }
+      highlightDocLine(null);
+    }
+
+    function sendLineToCards(idx) {
+      const doc = store.docs[activeDocId];
+      const pairs = getDocPairs(doc);
+      const p = pairs[idx];
+      if (!p || !p.de) return;
+      const deck = store.decks[activeDeckId];
+      deck.cards.push({
+        id: 'd_' + Date.now(),
+        de: p.de,
+        en: p.en || '(From document)',
+        ex: '',
+        exEn: '',
+        status: 'new'
+      });
+      saveStore();
+      rebuildFilter(true);
+      showToast(`Added line #${idx + 1} to "${deck.name}"!`);
+    }
+
+    function openDocModal(isEdit) {
+      editingDocId = isEdit ? activeDocId : null;
+      const doc = isEdit ? store.docs[activeDocId] : null;
+      document.getElementById('doc-modal-title').textContent = isEdit ? '✏️ Edit German Translation Document' : '📖 Add Raw German Translation Document';
+      document.getElementById('doc-title-in').value = doc ? doc.title : '';
+      document.getElementById('doc-de-in').value = doc ? doc.rawDe : '';
+      document.getElementById('doc-en-in').value = doc ? doc.rawEn : '';
+      document.getElementById('doc-de-file').value = '';
+      document.getElementById('doc-en-file').value = '';
+      document.getElementById('doc-modal').classList.add('open');
+    }
+
+    function loadDocFile(ev, targetTextareaId) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const titleInput = document.getElementById('doc-title-in');
+      if (!titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.(txt|srt|md)$/i, '');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(targetTextareaId).value = stripSrtMetadata(reader.result || '');
+      };
+      reader.readAsText(file);
+    }
+
+    function saveDoc() {
+      const title = document.getElementById('doc-title-in').value.trim() || 'German Document';
+      const rawDe = document.getElementById('doc-de-in').value.trim();
+      const rawEn = document.getElementById('doc-en-in').value.trim();
+      if (!rawDe) { showToast('Paste or load some German text first'); return; }
+      const id = editingDocId || ('doc_' + Date.now());
+      store.docs[id] = { id, title, rawDe, rawEn };
+      activeDocId = id;
+      saveStore();
+      closeModals();
+      renderDocSection();
+      showToast('Document saved!');
+    }
+
+    function deleteCurrentDoc() {
+      if (activeDocId === 'sample_doc') return;
+      const title = store.docs[activeDocId].title;
+      if (!confirm(`Delete document "${title}"?`)) return;
+      stopDocSpeech();
+      delete store.docs[activeDocId];
+      activeDocId = 'sample_doc';
+      saveStore();
+      renderDocSection();
+      showToast('Document deleted');
+    }
+
+    // ---------------- Touch Swipe Support (Flashcards) ----------------
     let touchStartX = 0, touchStartY = 0;
     const fcEl = document.getElementById('flashcard');
     fcEl.addEventListener('touchstart', (e) => {
@@ -920,6 +1409,7 @@
     function closeModals() {
       document.getElementById('import-modal').classList.remove('open');
       document.getElementById('add-modal').classList.remove('open');
+      document.getElementById('doc-modal').classList.remove('open');
     }
 
     function escapeHtml(s) {
@@ -927,7 +1417,7 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (document.querySelector('.modal-backdrop.open')) return;
+      if (document.querySelector('.modal-backdrop.open') || activeMode !== 'cards') return;
       if (e.code === 'Space') { e.preventDefault(); flipCard(); }
       else if (e.code === 'ArrowRight') nextCard();
       else if (e.code === 'ArrowLeft') prevCard();
@@ -939,6 +1429,7 @@
     }
     renderDeckSelect();
     rebuildFilter(false);
+    switchMode(activeMode);
   </script>
 </body>
 </html>
