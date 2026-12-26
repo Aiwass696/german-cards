@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="German Cards" />
+  <title>German Audio Flashcards</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --card-back: #172554;
+      --border: rgba(148, 163, 184, 0.22);
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, select, input, textarea { font-family: inherit; }
+    .btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.good {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+    .btn.bad {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .btn.active-pill {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #bae6fd;
+    }
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 175px;
+      min-width: 150px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 40px;
+    }
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      padding-top: 2px;
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-strong), var(--green));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .flashcard {
+      position: relative;
+      min-height: 310px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      user-select: none;
+      touch-action: pan-y;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .flashcard.flipped {
+      background: var(--card-back);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 11px;
+    }
+    .badge.known { border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
+    .badge.missed { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .card-body {
+      text-align: center;
+      padding: 18px 6px;
+    }
+    .card-main {
+      font-size: clamp(26px, 5.5vw, 40px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+      margin: 0 0 12px;
+      word-break: break-word;
+    }
+    .card-sub {
+      font-size: 17px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin: 6px 0;
+    }
+    .card-example {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .card-example .ex-en {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .audio-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .speak-btn {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+    }
+    .speak-btn.slow {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .speak-btn:active { transform: scale(0.96); }
+    .hint-foot {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1.25fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .nav-row { grid-template-columns: 1fr 1fr; }
+    }
+    .voice-tip {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h2 { margin: 0; font-size: 18px; }
+    .modal p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .modal input[type="text"], .modal textarea {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 15px;
+    }
+    .modal textarea { min-height: 130px; resize: vertical; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-wrap">
+        <h1>🇩🇪 German Audio Cards</h1>
+        <p>1-tap native German speech · Works offline · NotebookLM CSV ready</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" type="button" onclick="openImportModal()">📥 Import CSV</button>
+        <button class="btn" type="button" onclick="openAddModal()">＋ Add Card</button>
+      </div>
+    </header>
+
+    <section class="controls-bar">
+      <div class="field">
+        <label for="deck-select">Deck</label>
+        <select id="deck-select" onchange="selectDeck(this.value)"></select>
+      </div>
+      <div class="field">
+        <label for="voice-select">Native German Voice</label>
+        <select id="voice-select" onchange="saveVoicePref(this.value)"></select>
+      </div>
+      <div class="toggle-row">
+        <button id="btn-dir" class="btn" type="button" onclick="toggleDirection()">🇩🇪 → 🇺🇸 German First</button>
+        <button id="btn-auto" class="btn active-pill" type="button" onclick="toggleAutoSpeak()">🔊 Auto-Speak: ON</button>
+        <button id="btn-missed" class="btn" type="button" onclick="toggleMissedOnly()">🎯 Missed Only</button>
+        <button class="btn" type="button" onclick="shuffleDeck()">🔀 Shuffle</button>
+        <button class="btn" type="button" onclick="resetProgress()">↺ Reset</button>
+        <button id="btn-del-deck" class="btn bad" type="button" style="display:none;" onclick="deleteCurrentDeck()">🗑 Delete Deck</button>
+      </div>
+    </section>
+
+    <div class="progress-wrap">
+      <span id="counter-label">Card 1 / 1</span>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <span id="stats-label">0 mastered</span>
+    </div>
+
+    <div id="flashcard" class="flashcard" onclick="flipCard()">
+      <div class="card-meta">
+        <span id="side-label">GERMAN (FRONT)</span>
+        <span id="status-badge" class="badge">New</span>
+      </div>
+
+      <div class="card-body">
+        <div id="card-main" class="card-main">Loading…</div>
+        <div id="card-sub" class="card-sub"></div>
+        <div id="card-example" class="card-example" style="display:none;"></div>
+      </div>
+
+      <div>
+        <div class="audio-row" onclick="event.stopPropagation()">
+          <button class="speak-btn" type="button" onclick="speakCurrent(1.0)">🔊 Listen</button>
+          <button class="speak-btn slow" type="button" onclick="speakCurrent(0.72)">🐢 Slow</button>
+          <button id="btn-speak-ex" class="speak-btn" type="button" style="display:none;" onclick="speakExample()">💬 Example</button>
+        </div>
+        <div class="hint-foot">Tap card to flip · Swipe left/right to move</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" type="button" onclick="prevCard()">← Prev</button>
+      <button class="btn bad" type="button" onclick="markCard('missed')">✗ Missed It</button>
+      <button class="btn good" type="button" onclick="markCard('known')">✓ Got It</button>
+      <button class="btn" type="button" onclick="nextCard()">Next →</button>
+    </div>
+
+    <div class="voice-tip">
+      <strong>Best native German voice on iPhone Duo:</strong> Open <em>Settings → Accessibility → Read &amp; Speak → Voices → German</em> and download <strong>Anna (Enhanced)</strong> or <strong>Petra / Viktor</strong>, then pick it above. Also tap <strong>Share → Add to Home Screen</strong> in Safari to save this as an app!
+    </div>
+  </div>
+
+  <!-- Import CSV Modal -->
+  <div id="import-modal" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h2>📥 Import NotebookLM Flashcards (CSV)</h2>
+      <p>In NotebookLM, tap <strong>Download CSV</strong> on your flashcard deck, then pick the CSV from Files below (or paste <code>German, English</code> lines). Every card gets instant native German audio!</p>
+      <input id="import-deck-name" type="text" placeholder="Deck name (e.g. NotebookLM German Unit 1)" />
+      <input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onchange="handleFilePick(event)" />
+      <textarea id="import-text" placeholder="Or paste CSV / tab-separated lines here:&#10;der Bahnhof, the train station&#10;Wo ist die U-Bahn?, Where is the subway?"></textarea>
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeModals()">Cancel</button>
+        <button class="btn primary" type="button" onclick="importCards()">Import Deck</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Single Card Modal -->
+  <div id="add-modal" class="modal-backdrop" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h2>＋ Add a German Card</h2>
+      <input id="add-de" type="text" placeholder="German word or phrase (e.g. der Kaffee)" />
+      <input id="add-en" type="text" placeholder="English meaning (e.g. the coffee)" />
+      <input id="add-ex" type="text" placeholder="Optional German example sentence" />
+      <input id="add-ex-en" type="text" placeholder="Optional English translation of example" />
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeModals()">Cancel</button>
+        <button class="btn primary" type="button" onclick="saveNewCard()">Add to Current Deck</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const STARTER_CARDS = [
+      { de: "Guten Morgen", en: "Good morning", ex: "Guten Morgen! Wie geht es Ihnen?", exEn: "Good morning! How are you?" },
+      { de: "Guten Abend", en: "Good evening", ex: "Guten Abend, einen Tisch für zwei, bitte.", exEn: "Good evening, a table for two, please." },
+      { de: "Wie geht es dir?", en: "How are you? (informal)", ex: "Hallo! Wie geht es dir heute?", exEn: "Hello! How are you today?" },
+      { de: "Mir geht es gut, danke.", en: "I'm doing well, thank you.", ex: "Mir geht es sehr gut, und dir?", exEn: "I'm doing very well, and you?" },
+      { de: "Entschuldigung", en: "Excuse me / Sorry", ex: "Entschuldigung, sprechen Sie Englisch?", exEn: "Excuse me, do you speak English?" },
+      { de: "Kein Problem", en: "No problem", ex: "Danke für die Hilfe! — Kein Problem.", exEn: "Thanks for the help! — No problem." },
+      { de: "Ich verstehe nicht.", en: "I don't understand.", ex: "Es tut mir leid, ich verstehe nicht.", exEn: "I'm sorry, I don't understand." },
+      { de: "Können Sie das bitte wiederholen?", en: "Could you please repeat that?", ex: "Etwas langsamer — können Sie das bitte wiederholen?", exEn: "A little slower — could you please repeat that?" },
+      { de: "Sprechen Sie bitte langsamer.", en: "Please speak more slowly.", ex: "Ich lerne Deutsch. Sprechen Sie bitte langsamer.", exEn: "I'm learning German. Please speak more slowly." },
+      { de: "Ich möchte …", en: "I would like …", ex: "Ich möchte einen Kaffee mit Milch, bitte.", exEn: "I would like a coffee with milk, please." },
+      { de: "Die Rechnung, bitte.", en: "The check / bill, please.", ex: "Entschuldigung, die Rechnung, bitte.", exEn: "Excuse me, the bill, please." },
+      { de: "Kann ich mit Karte zahlen?", en: "Can I pay by card?", ex: "Entschuldigung, kann ich mit Karte zahlen?", exEn: "Excuse me, can I pay by card?" },
+      { de: "Wo ist die Toilette?", en: "Where is the restroom?", ex: "Entschuldigung, wo ist hier die Toilette?", exEn: "Excuse me, where is the restroom here?" },
+      { de: "der Bahnhof", en: "the train station", ex: "Wie komme ich zum Bahnhof?", exEn: "How do I get to the train station?" },
+      { de: "der Flughafen", en: "the airport", ex: "Der Zug fährt direkt zum Flughafen.", exEn: "The train goes directly to the airport." },
+      { de: "die Fahrkarte", en: "the ticket (transit)", ex: "Wo kann ich eine Fahrkarte kaufen?", exEn: "Where can I buy a ticket?" },
+      { de: "das Wasser", en: "the water", ex: "Ein stilles Wasser, bitte.", exEn: "A still water, please." },
+      { de: "das Bier", en: "the beer", ex: "Ich nehme ein großes Bier, bitte.", exEn: "I'll have a large beer, please." },
+      { de: "das Frühstück", en: "breakfast", ex: "Wann gibt es Frühstück?", exEn: "When is breakfast served?" },
+      { de: "Wie viel kostet das?", en: "How much does that cost?", ex: "Entschuldigung, wie viel kostet das?", exEn: "Excuse me, how much does that cost?" },
+      { de: "geradeaus", en: "straight ahead", ex: "Gehen Sie immer geradeaus.", exEn: "Go straight ahead." },
+      { de: "links / rechts", en: "left / right", ex: "Biegen Sie an der nächsten Ecke rechts ab.", exEn: "Turn right at the next corner." },
+      { de: "heute / morgen / gestern", en: "today / tomorrow / yesterday", ex: "Morgen fahren wir nach München.", exEn: "Tomorrow we are driving to Munich." },
+      { de: "Wie spät ist es?", en: "What time is it?", ex: "Entschuldigung, wie spät ist es?", exEn: "Excuse me, what time is it?" },
+      { de: "Ich brauche Hilfe.", en: "I need help.", ex: "Entschuldigung, ich brauche Hilfe.", exEn: "Excuse me, I need help." },
+      { de: "das Motorrad", en: "the motorcycle", ex: "Ich fahre gern Motorrad in den Bergen.", exEn: "I love riding a motorcycle in the mountains." },
+      { de: "die Straße", en: "the street / road", ex: "Welche Straße führt zur Autobahn?", exEn: "Which road leads to the highway?" },
+      { de: "die Tankstelle", en: "the gas station", ex: "Wo ist die nächste Tankstelle?", exEn: "Where is the nearest gas station?" },
+      { de: "das Krankenhaus", en: "the hospital", ex: "Wo ist das nächste Krankenhaus?", exEn: "Where is the nearest hospital?" },
+      { de: "die Apotheke", en: "the pharmacy", ex: "Hat die Apotheke heute geöffnet?", exEn: "Is the pharmacy open today?" },
+      { de: "Es schmeckt sehr gut!", en: "It tastes delicious!", ex: "Danke, es schmeckt wirklich sehr gut!", exEn: "Thank you, it really tastes delicious!" },
+      { de: "Auf Wiedersehen / Tschüss", en: "Goodbye (formal / informal)", ex: "Vielen Dank und auf Wiedersehen!", exEn: "Thank you very much and goodbye!" }
+    ];
+
+    const STORE_KEY = 'german_audio_flashcards_v1';
+    let store = loadStore();
+    let activeDeckId = store.activeDeckId && store.decks[store.activeDeckId] ? store.activeDeckId : 'starter';
+    let filteredIndices = [];
+    let pointer = 0;
+    let flipped = false;
+    let germanFirst = true;
+    let autoSpeak = true;
+    let missedOnly = false;
+    let germanVoices = [];
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.decks && Object.keys(parsed.decks).length) return parsed;
+        }
+      } catch (_) {}
+      return {
+        activeDeckId: 'starter',
+        voiceURI: '',
+        decks: {
+          starter: {
+            id: 'starter',
+            name: 'Everyday & Travel German (32)',
+            cards: STARTER_CARDS.map((c, i) => ({ id: 's_' + i, ...c, status: 'new' }))
+          }
+        }
+      };
+    }
+
+    function saveStore() {
+      store.activeDeckId = activeDeckId;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ---------------- Native German Speech Engine (iOS Safari Friendly) ----------------
+    function voiceScore(v) {
+      let s = 0;
+      if (/^de[-_]DE$/i.test(v.lang)) s += 50;
+      if (/enhanced|premium|natural|neural|siri/i.test(v.name)) s += 40;
+      if (/anna|petra|viktor|markus|yannick|martin|helena|katja/i.test(v.name)) s += 20;
+      if (v.localService) s += 10;
+      return s;
+    }
+
+    function loadVoices() {
+      if (!window.speechSynthesis) return;
+      const all = window.speechSynthesis.getVoices() || [];
+      germanVoices = all.filter(v => /^de(-|_|$)/i.test(v.lang));
+      germanVoices.sort((a, b) => voiceScore(b) - voiceScore(a));
+
+      const sel = document.getElementById('voice-select');
+      sel.innerHTML = '';
+      if (!germanVoices.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'System German (de-DE)';
+        sel.appendChild(opt);
+        return;
+      }
+      germanVoices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+      if (store.voiceURI && germanVoices.some(v => v.voiceURI === store.voiceURI)) {
+        sel.value = store.voiceURI;
+      } else {
+        sel.value = germanVoices[0].voiceURI;
+        store.voiceURI = germanVoices[0].voiceURI;
+      }
+    }
+
+    function saveVoicePref(uri) {
+      store.voiceURI = uri;
+      saveStore();
+      speakGerman('Hallo! So klinge ich auf Deutsch.', 1.0);
+    }
+
+    function speakGerman(text, rate = 1.0) {
+      if (!text || !window.speechSynthesis) {
+        showToast('Speech not supported in this browser');
+        return;
+      }
+      if (!germanVoices.length) loadVoices();
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'de-DE';
+      u.rate = rate;
+      const chosen = germanVoices.find(v => v.voiceURI === store.voiceURI) || germanVoices[0];
+      if (chosen) u.voice = chosen;
+      window.speechSynthesis.speak(u);
+    }
+
+    function currentCard() {
+      const deck = store.decks[activeDeckId];
+      if (!deck || !filteredIndices.length) return null;
+      return deck.cards[filteredIndices[pointer]] || null;
+    }
+
+    function speakCurrent(rate = 1.0) {
+      const c = currentCard();
+      if (c) speakGerman(c.de, rate);
+    }
+
+    function speakExample() {
+      const c = currentCard();
+      if (c && c.ex) speakGerman(c.ex, 0.92);
+    }
+
+    // ---------------- Deck & Study Logic ----------------
+    function renderDeckSelect() {
+      const sel = document.getElementById('deck-select');
+      sel.innerHTML = '';
+      Object.values(store.decks).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        sel.appendChild(opt);
+      });
+      sel.value = activeDeckId;
+      document.getElementById('btn-del-deck').style.display = activeDeckId === 'starter' ? 'none' : 'inline-flex';
+    }
+
+    function rebuildFilter(keepPointer = false) {
+      const deck = store.decks[activeDeckId];
+      filteredIndices = [];
+      deck.cards.forEach((c, idx) => {
+        if (!missedOnly || c.status === 'missed') filteredIndices.push(idx);
+      });
+      if (!keepPointer || pointer >= filteredIndices.length) pointer = 0;
+      flipped = false;
+      renderCard(false);
+    }
+
+    function selectDeck(id) {
+      activeDeckId = id;
+      saveStore();
+      renderDeckSelect();
+      rebuildFilter(false);
+    }
+
+    function deleteCurrentDeck() {
+      if (activeDeckId === 'starter') return;
+      const name = store.decks[activeDeckId].name;
+      if (!confirm(`Delete deck "${name}"?`)) return;
+      delete store.decks[activeDeckId];
+      activeDeckId = 'starter';
+      saveStore();
+      renderDeckSelect();
+      rebuildFilter(false);
+      showToast('Deck deleted');
+    }
+
+    function renderCard(triggerSpeech = false) {
+      const deck = store.decks[activeDeckId];
+      const total = deck.cards.length;
+      const knownCount = deck.cards.filter(c => c.status === 'known').length;
+      const missedCount = deck.cards.filter(c => c.status === 'missed').length;
+
+      document.getElementById('stats-label').textContent = `${knownCount} mastered · ${missedCount} missed`;
+      document.getElementById('progress-fill').style.width = total ? `${Math.round((knownCount / total) * 100)}%` : '0%';
+
+      const cardEl = document.getElementById('flashcard');
+      const mainEl = document.getElementById('card-main');
+      const subEl = document.getElementById('card-sub');
+      const exEl = document.getElementById('card-example');
+      const sideEl = document.getElementById('side-label');
+      const badgeEl = document.getElementById('status-badge');
+      const exBtn = document.getElementById('btn-speak-ex');
+
+      if (!filteredIndices.length) {
+        document.getElementById('counter-label').textContent = '0 / 0';
+        cardEl.classList.remove('flipped');
+        sideEl.textContent = missedOnly ? 'MISSED FILTER' : 'EMPTY DECK';
+        badgeEl.textContent = 'Done';
+        badgeEl.className = 'badge known';
+        mainEl.textContent = missedOnly ? 'No missed cards left! 🎉' : 'No cards in this deck yet.';
+        subEl.textContent = missedOnly ? 'Tap "Missed Only" to turn off the filter.' : 'Import a NotebookLM CSV or add a card above.';
+        exEl.style.display = 'none';
+        exBtn.style.display = 'none';
+        return;
+      }
+
+      const c = currentCard();
+      document.getElementById('counter-label').textContent = `Card ${pointer + 1} / ${filteredIndices.length}`;
+      cardEl.classList.toggle('flipped', flipped);
+
+      badgeEl.className = 'badge ' + (c.status === 'known' ? 'known' : c.status === 'missed' ? 'missed' : '');
+      badgeEl.textContent = c.status === 'known' ? 'Mastered ✓' : c.status === 'missed' ? 'Needs Practice' : 'New';
+
+      const showingGerman = (germanFirst && !flipped) || (!germanFirst && flipped);
+      sideEl.textContent = showingGerman
+        ? (flipped ? 'GERMAN (ANSWER)' : 'GERMAN (FRONT)')
+        : (flipped ? 'ENGLISH (ANSWER)' : 'ENGLISH (FRONT)');
+
+      mainEl.textContent = showingGerman ? c.de : c.en;
+      subEl.textContent = flipped ? (showingGerman ? c.en : c.de) : '';
+
+      if (flipped && c.ex) {
+        exEl.innerHTML = `<strong>${escapeHtml(c.ex)}</strong>` + (c.exEn ? `<span class="ex-en">${escapeHtml(c.exEn)}</span>` : '');
+        exEl.style.display = 'block';
+        exBtn.style.display = 'inline-flex';
+      } else {
+        exEl.style.display = 'none';
+        exBtn.style.display = 'none';
+      }
+
+      if (triggerSpeech && autoSpeak && showingGerman) {
+        speakGerman(c.de, 1.0);
+      }
+    }
+
+    function flipCard() {
+      if (!filteredIndices.length) return;
+      flipped = !flipped;
+      renderCard(true);
+    }
+
+    function nextCard() {
+      if (!filteredIndices.length) return;
+      pointer = (pointer + 1) % filteredIndices.length;
+      flipped = false;
+      renderCard(true);
+    }
+
+    function prevCard() {
+      if (!filteredIndices.length) return;
+      pointer = (pointer - 1 + filteredIndices.length) % filteredIndices.length;
+      flipped = false;
+      renderCard(true);
+    }
+
+    function markCard(status) {
+      const c = currentCard();
+      if (!c) return;
+      c.status = status;
+      saveStore();
+      if (missedOnly && status === 'known') {
+        rebuildFilter(true);
+      } else {
+        nextCard();
+      }
+    }
+
+    function toggleDirection() {
+      germanFirst = !germanFirst;
+      document.getElementById('btn-dir').textContent = germanFirst ? '🇩🇪 → 🇺🇸 German First' : '🇺🇸 → 🇩🇪 English First';
+      flipped = false;
+      renderCard(false);
+    }
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      const btn = document.getElementById('btn-auto');
+      btn.textContent = autoSpeak ? '🔊 Auto-Speak: ON' : '🔇 Auto-Speak: OFF';
+      btn.classList.toggle('active-pill', autoSpeak);
+    }
+
+    function toggleMissedOnly() {
+      missedOnly = !missedOnly;
+      document.getElementById('btn-missed').classList.toggle('active-pill', missedOnly);
+      rebuildFilter(false);
+    }
+
+    function shuffleDeck() {
+      const deck = store.decks[activeDeckId];
+      for (let i = deck.cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck.cards[i], deck.cards[j]] = [deck.cards[j], deck.cards[i]];
+      }
+      saveStore();
+      rebuildFilter(false);
+      showToast('Deck shuffled!');
+    }
+
+    function resetProgress() {
+      const deck = store.decks[activeDeckId];
+      deck.cards.forEach(c => { c.status = 'new'; });
+      saveStore();
+      missedOnly = false;
+      document.getElementById('btn-missed').classList.remove('active-pill');
+      rebuildFilter(false);
+      showToast('Progress reset');
+    }
+
+    // ---------------- Touch Swipe Support (iPhone Duo) ----------------
+    let touchStartX = 0, touchStartY = 0;
+    const fcEl = document.getElementById('flashcard');
+    fcEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    fcEl.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    // ---------------- CSV Import (NotebookLM Compatible) ----------------
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      const src = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (inQuotes) {
+          if (ch === '"' && src[i + 1] === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',' || ch === '\t') { row.push(cell.trim()); cell = ''; }
+          else if (ch === '\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length || row.length) {
+        row.push(cell.trim());
+        if (row.some(Boolean)) rows.push(row);
+      }
+      return rows;
+    }
+
+    function handleFilePick(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const nameInput = document.getElementById('import-deck-name');
+      if (!nameInput.value.trim()) {
+        nameInput.value = file.name.replace(/\.(csv|tsv|txt)$/i, '');
+      }
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById('import-text').value = reader.result || ''; };
+      reader.readAsText(file);
+    }
+
+    function importCards() {
+      const raw = document.getElementById('import-text').value.trim();
+      if (!raw) { showToast('Choose a CSV file or paste cards first'); return; }
+      const rows = parseCSV(raw);
+      const cards = [];
+      rows.forEach((r, idx) => {
+        if (r.length < 2) return;
+        const a = r[0], b = r[1];
+        if (idx === 0 && /^(front|question|german|deutsch|term|word)$/i.test(a) && /^(back|answer|english|definition|translation)$/i.test(b)) {
+          return;
+        }
+        cards.push({
+          id: 'c_' + Date.now() + '_' + idx,
+          de: a,
+          en: b,
+          ex: r[2] || '',
+          exEn: r[3] || '',
+          status: 'new'
+        });
+      });
+      if (!cards.length) { showToast('No valid 2-column rows found'); return; }
+      const deckName = (document.getElementById('import-deck-name').value.trim() || 'Imported German Deck') + ` (${cards.length})`;
+      const id = 'deck_' + Date.now();
+      store.decks[id] = { id, name: deckName, cards };
+      activeDeckId = id;
+      saveStore();
+      renderDeckSelect();
+      closeModals();
+      rebuildFilter(false);
+      showToast(`Imported ${cards.length} cards with German audio!`);
+    }
+
+    function saveNewCard() {
+      const de = document.getElementById('add-de').value.trim();
+      const en = document.getElementById('add-en').value.trim();
+      const ex = document.getElementById('add-ex').value.trim();
+      const exEn = document.getElementById('add-ex-en').value.trim();
+      if (!de || !en) { showToast('Enter both German and English'); return; }
+      const deck = store.decks[activeDeckId];
+      deck.cards.push({ id: 'u_' + Date.now(), de, en, ex, exEn, status: 'new' });
+      saveStore();
+      closeModals();
+      rebuildFilter(true);
+      pointer = filteredIndices.length - 1;
+      flipped = false;
+      renderCard(true);
+      showToast('Card added!');
+    }
+
+    function openImportModal() {
+      document.getElementById('import-deck-name').value = '';
+      document.getElementById('import-text').value = '';
+      document.getElementById('import-file').value = '';
+      document.getElementById('import-modal').classList.add('open');
+    }
+
+    function openAddModal() {
+      document.getElementById('add-de').value = '';
+      document.getElementById('add-en').value = '';
+      document.getElementById('add-ex').value = '';
+      document.getElementById('add-ex-en').value = '';
+      document.getElementById('add-modal').classList.add('open');
+    }
+
+    function closeModals() {
+      document.getElementById('import-modal').classList.remove('open');
+      document.getElementById('add-modal').classList.remove('open');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.querySelector('.modal-backdrop.open')) return;
+      if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+      else if (e.code === 'ArrowRight') nextCard();
+      else if (e.code === 'ArrowLeft') prevCard();
+    });
+
+    if (window.speechSynthesis) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    renderDeckSelect();
+    rebuildFilter(false);
+  </script>
+</body>
+</html>
